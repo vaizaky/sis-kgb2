@@ -1,0 +1,915 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id                              String                            @id @default(cuid())
+  username                        String                            @unique
+  email                           String?                           @unique
+  password                        String
+  role                            Role
+  full_name                       String
+  nik                             String?                           @unique
+  nisn                            String?                           @unique
+  nuptk                           String?                           @unique
+  nis                             String?                           @unique
+  gender                          Gender?
+  birth_place                     String?
+  birth_date                      DateTime?
+  religion                        Religion?
+  phone                           String?
+  address                         String?
+  rt                              String?
+  rw                              String?
+  village                         String?
+  district                        String?
+  city                            String?
+  province                        String?
+  postal_code                     String?
+  father_name                     String?
+  father_nik                      String?
+  father_job                      String?
+  father_education                String?
+  father_income                   Int?
+  mother_name                     String?
+  mother_nik                      String?
+  mother_job                      String?
+  mother_education                String?
+  mother_income                   Int?
+  guardian_name                   String?
+  guardian_phone                  String?
+  teacher_status                  TeacherStatus?
+  rank                            String?
+  appointment_date                DateTime?
+  appointment_sk                  String?
+  last_education                  String?
+  study_field                     String?
+  educator_cert                   String?
+  cert_number                     String?
+  additional_task                 String?
+  student_status                  StudentStatus?                    @default(AKTIF)
+  entry_date                      DateTime?
+  exit_date                       DateTime?
+  is_kip_recipient                Boolean?                          @default(false)
+  kip_number                      String?
+  photo_url                       String?
+  is_active                       Boolean                           @default(true)
+  last_login                      DateTime?
+  created_at                      DateTime                          @default(now())
+  updated_at                      DateTime                          @updatedAt
+  class_id                        String?
+  assignments                     assignments[]
+  attendances                     attendances[]
+  ekstrakurikuler_enrollments     ekstrakurikuler_enrollments[]
+  exam_answers                    exam_answers[]
+  exam_scores                     exam_scores[]
+  exams                           exams[]
+  materials                       materials[]
+  p5_assessments                  p5_assessments[]
+  pkl_assessments                 pkl_assessments[]
+  report_grades                   report_grades[]
+  report_notes                    report_notes[]
+  student_achievements            student_achievements[]
+  student_grades                  student_grades[]
+  submissions                     submissions[]
+  teacher_assignments             teacher_assignments[]
+  training_assignment_submissions training_assignment_submissions[]
+  training_enrollments            training_enrollments[]
+  training_exam_answers           training_exam_answers[]
+  training_exam_scores            training_exam_scores[]
+  exam_permissions                exam_permissions[]
+  class                           classes?                          @relation(fields: [class_id], references: [id])
+
+  @@index([username])
+  @@index([email])
+  @@index([role])
+  @@index([class_id])
+  @@map("users")
+}
+
+model academic_years {
+  id                  String                @id @default(cuid())
+  name                String                @unique
+  semester1_start     DateTime
+  semester1_end       DateTime
+  semester2_start     DateTime
+  semester2_end       DateTime
+  is_active           Boolean               @default(false)
+  created_at          DateTime              @default(now())
+  updated_at          DateTime              @updatedAt
+  attendances         attendances[]
+  classes             classes[]
+  report_grades       report_grades[]
+  student_grades      student_grades[]
+  teacher_assignments teacher_assignments[]
+  exam_permissions    exam_permissions[]
+
+  @@index([is_active])
+  @@map("academic_years")
+}
+
+model majors {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String
+  description String?
+  is_active   Boolean   @default(true)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  classes     classes[]
+
+  @@index([code])
+  @@map("majors")
+}
+
+model classes {
+  id                  String                @id @default(cuid())
+  name                String
+  level               ClassLevel
+  academic_year_id    String
+  major_id            String
+  homeroom_teacher_id String?
+  is_active           Boolean               @default(true)
+  created_at          DateTime              @default(now())
+  updated_at          DateTime              @updatedAt
+  assignments         assignments[]
+  attendances         attendances[]
+  academic_year       academic_years        @relation(fields: [academic_year_id], references: [id])
+  major               majors                @relation(fields: [major_id], references: [id])
+  exams               exams[]
+  materials           materials[]
+  teacher_assignments teacher_assignments[]
+  students            users[]
+
+  @@unique([name, academic_year_id])
+  @@index([academic_year_id])
+  @@index([major_id])
+  @@index([level])
+  @@map("classes")
+}
+
+model subjects {
+  id                  String                @id @default(cuid())
+  code                String                @unique
+  name                String
+  category            SubjectCategory       @default(UMUM)
+  description         String?
+  parent_id           String?
+  is_active           Boolean               @default(true)
+  created_at          DateTime              @default(now())
+  updated_at          DateTime              @updatedAt
+  assignments         assignments[]
+  attendances         attendances[]
+  exams               exams[]
+  materials           materials[]
+  question_bank       question_bank[]
+  report_grades       report_grades[]
+  student_grades      student_grades[]
+  parent              subjects?             @relation("SubjectHierarchy", fields: [parent_id], references: [id])
+  children            subjects[]            @relation("SubjectHierarchy")
+  teacher_assignments teacher_assignments[]
+
+  @@index([code])
+  @@index([category])
+  @@map("subjects")
+}
+
+model teacher_assignments {
+  id               String         @id @default(cuid())
+  teacher_id       String
+  class_id         String
+  subject_id       String
+  academic_year_id String
+  kkm              Int            @default(75)
+  is_active        Boolean        @default(true)
+  created_at       DateTime       @default(now())
+  updated_at       DateTime       @updatedAt
+  academic_year    academic_years @relation(fields: [academic_year_id], references: [id])
+  class            classes        @relation(fields: [class_id], references: [id])
+  subject          subjects       @relation(fields: [subject_id], references: [id])
+  teacher          users          @relation(fields: [teacher_id], references: [id])
+
+  @@unique([teacher_id, class_id, subject_id, academic_year_id])
+  @@index([teacher_id])
+  @@index([class_id])
+  @@index([subject_id])
+  @@index([academic_year_id])
+  @@map("teacher_assignments")
+}
+
+model materials {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  content      String?
+  file_url     String?
+  file_name    String?
+  file_size    Int?
+  file_type    String?
+  class_id     String
+  subject_id   String
+  teacher_id   String
+  is_published Boolean  @default(false)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  class        classes  @relation(fields: [class_id], references: [id])
+  subject      subjects @relation(fields: [subject_id], references: [id])
+  teacher      users    @relation(fields: [teacher_id], references: [id])
+
+  @@index([class_id])
+  @@index([subject_id])
+  @@index([teacher_id])
+  @@map("materials")
+}
+
+model assignments {
+  id             String        @id @default(cuid())
+  title          String
+  description    String?
+  file_url       String?
+  file_name      String?
+  class_id       String
+  subject_id     String
+  teacher_id     String
+  deadline       DateTime
+  allow_resubmit Boolean       @default(false)
+  max_score      Int           @default(100)
+  is_published   Boolean       @default(false)
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
+  class          classes       @relation(fields: [class_id], references: [id])
+  subject        subjects      @relation(fields: [subject_id], references: [id])
+  teacher        users         @relation(fields: [teacher_id], references: [id])
+  submissions    submissions[]
+
+  @@index([class_id])
+  @@index([subject_id])
+  @@index([teacher_id])
+  @@map("assignments")
+}
+
+model submissions {
+  id            String      @id @default(cuid())
+  assignment_id String
+  student_id    String
+  file_url      String?
+  file_name     String?
+  file_size     Int?
+  content       String?
+  score         Int?
+  feedback      String?
+  graded_at     DateTime?
+  submitted_at  DateTime    @default(now())
+  updated_at    DateTime    @updatedAt
+  assignment    assignments @relation(fields: [assignment_id], references: [id])
+  student       users       @relation(fields: [student_id], references: [id])
+
+  @@unique([assignment_id, student_id])
+  @@index([assignment_id])
+  @@index([student_id])
+  @@map("submissions")
+}
+
+model exams {
+  id             String         @id @default(cuid())
+  title          String
+  description    String?
+  type           ExamType       @default(QUIZ)
+  class_id       String
+  subject_id     String
+  teacher_id     String
+  start_time     DateTime
+  end_time       DateTime
+  duration       Int
+  is_published   Boolean        @default(false)
+  created_at     DateTime       @default(now())
+  updated_at     DateTime       @updatedAt
+  parent_exam_id String?
+  exam_answers   exam_answers[]
+  exam_scores    exam_scores[]
+  class          classes        @relation(fields: [class_id], references: [id])
+  parent_exam    exams?         @relation("ExamHierarchy", fields: [parent_exam_id], references: [id])
+  child_exams    exams[]        @relation("ExamHierarchy")
+  subject        subjects       @relation(fields: [subject_id], references: [id])
+  teacher        users          @relation(fields: [teacher_id], references: [id])
+  questions      questions[]
+
+  @@index([class_id])
+  @@index([subject_id])
+  @@index([teacher_id])
+  @@index([type])
+  @@index([parent_exam_id])
+  @@map("exams")
+}
+
+model questions {
+  id                    String          @id @default(cuid())
+  exam_id               String
+  question_text         String
+  question_type         QuestionType    @default(MULTIPLE_CHOICE)
+  
+  // Media untuk pertanyaan
+  question_image_url    String?
+  question_video_url    String?
+  question_video_type   String?         // 'upload' atau 'youtube'
+  question_media_position String?       @default("top") // 'top', 'bottom', 'left', 'right'
+  
+  option_a              String?
+  option_b              String?
+  option_c              String?
+  option_d              String?
+  option_e              String?
+  
+  // Media untuk opsi A-E
+  option_a_image_url    String?
+  option_b_image_url    String?
+  option_c_image_url    String?
+  option_d_image_url    String?
+  option_e_image_url    String?
+  
+  points                Int             @default(1)
+  order_number          Int             @default(1)
+  created_at            DateTime        @default(now())
+  updated_at            DateTime        @updatedAt
+  section               QuestionSection @default(OBJECTIVE)
+  correct_answer        Json?
+  exam                  exams           @relation(fields: [exam_id], references: [id], onDelete: Cascade)
+
+  @@index([exam_id])
+  @@index([section])
+  @@map("questions")
+}
+
+model question_bank {
+  id                 String          @id @default(cuid())
+  source_question_id String?
+  subject_id         String
+  exam_type          ExamType
+  class_level        ClassLevel
+  academic_year_id   String
+  section            QuestionSection @default(OBJECTIVE)
+  question_text      String
+  question_type      QuestionType    @default(MULTIPLE_CHOICE)
+  option_a           String?
+  option_b           String?
+  option_c           String?
+  option_d           String?
+  option_e           String?
+  correct_answer     Json?
+  points             Int             @default(1)
+  usage_count        Int             @default(0)
+  last_used_at       DateTime?
+  tags               String[]
+  difficulty         String?
+  notes              String?
+  created_by         String
+  is_active          Boolean         @default(true)
+  created_at         DateTime        @default(now())
+  updated_at         DateTime        @updatedAt
+  subject            subjects        @relation(fields: [subject_id], references: [id])
+
+  @@index([subject_id])
+  @@index([exam_type])
+  @@index([class_level])
+  @@index([academic_year_id])
+  @@index([question_type])
+  @@index([section])
+  @@index([created_by])
+  @@map("question_bank")
+}
+
+model exam_answers {
+  id           String   @id @default(cuid())
+  exam_id      String
+  student_id   String
+  answers      Json
+  submitted_at DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  exam         exams    @relation(fields: [exam_id], references: [id])
+  student      users    @relation(fields: [student_id], references: [id])
+
+  @@unique([exam_id, student_id])
+  @@index([exam_id])
+  @@index([student_id])
+  @@map("exam_answers")
+}
+
+model exam_scores {
+  id         String   @id @default(cuid())
+  exam_id    String
+  student_id String
+  score      Float
+  max_score  Float
+  percentage Float
+  graded_at  DateTime @default(now())
+  updated_at DateTime @updatedAt
+  exam       exams    @relation(fields: [exam_id], references: [id])
+  student    users    @relation(fields: [student_id], references: [id])
+
+  @@unique([exam_id, student_id])
+  @@index([exam_id])
+  @@index([student_id])
+  @@map("exam_scores")
+}
+
+model attendances {
+  id               String           @id @default(cuid())
+  class_id         String
+  subject_id       String
+  student_id       String
+  academic_year_id String
+  date             DateTime
+  status           AttendanceStatus @default(HADIR)
+  notes            String?
+  created_at       DateTime         @default(now())
+  updated_at       DateTime         @updatedAt
+  academic_year    academic_years   @relation(fields: [academic_year_id], references: [id])
+  class            classes          @relation(fields: [class_id], references: [id])
+  student          users            @relation(fields: [student_id], references: [id])
+  subject          subjects         @relation(fields: [subject_id], references: [id])
+
+  @@unique([student_id, class_id, subject_id, date])
+  @@index([class_id])
+  @@index([subject_id])
+  @@index([student_id])
+  @@index([date])
+  @@map("attendances")
+}
+
+model grade_components {
+  id             String           @id @default(cuid())
+  name           String
+  component      GradeComponent   @unique
+  weight         Float
+  description    String?
+  is_active      Boolean          @default(true)
+  created_at     DateTime         @default(now())
+  updated_at     DateTime         @updatedAt
+  student_grades student_grades[]
+
+  @@map("grade_components")
+}
+
+model student_grades {
+  id                 String           @id @default(cuid())
+  student_id         String
+  subject_id         String
+  academic_year_id   String
+  grade_component_id String
+  semester           Semester
+  score              Float
+  created_at         DateTime         @default(now())
+  updated_at         DateTime         @updatedAt
+  academic_year      academic_years   @relation(fields: [academic_year_id], references: [id])
+  grade_component    grade_components @relation(fields: [grade_component_id], references: [id])
+  student            users            @relation(fields: [student_id], references: [id])
+  subject            subjects         @relation(fields: [subject_id], references: [id])
+
+  @@unique([student_id, subject_id, academic_year_id, grade_component_id, semester])
+  @@index([student_id])
+  @@index([subject_id])
+  @@index([academic_year_id])
+  @@index([semester])
+  @@map("student_grades")
+}
+
+model report_grades {
+  id               String         @id @default(cuid())
+  student_id       String
+  subject_id       String
+  academic_year_id String
+  semester         Semester
+  formatif_score   Float?
+  sbts_score       Float?
+  sas_score        Float?
+  final_score      Float
+  predikat         Predikat
+  competency_desc  String?
+  created_at       DateTime       @default(now())
+  updated_at       DateTime       @updatedAt
+  academic_year    academic_years @relation(fields: [academic_year_id], references: [id])
+  student          users          @relation(fields: [student_id], references: [id])
+  subject          subjects       @relation(fields: [subject_id], references: [id])
+
+  @@unique([student_id, subject_id, academic_year_id, semester])
+  @@index([student_id])
+  @@index([subject_id])
+  @@index([academic_year_id])
+  @@index([semester])
+  @@map("report_grades")
+}
+
+model report_notes {
+  id               String   @id @default(cuid())
+  student_id       String
+  academic_year_id String
+  semester         Semester
+  homeroom_notes   String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+  student          users    @relation(fields: [student_id], references: [id])
+
+  @@unique([student_id, academic_year_id, semester])
+  @@index([student_id])
+  @@map("report_notes")
+}
+
+model ekstrakurikulers {
+  id          String                        @id @default(cuid())
+  name        String                        @unique
+  description String?
+  teacher_id  String?
+  is_active   Boolean                       @default(true)
+  created_at  DateTime                      @default(now())
+  updated_at  DateTime                      @updatedAt
+  enrollments ekstrakurikuler_enrollments[]
+
+  @@map("ekstrakurikulers")
+}
+
+model ekstrakurikuler_enrollments {
+  id                 String           @id @default(cuid())
+  student_id         String
+  ekstrakurikuler_id String
+  academic_year_id   String
+  semester           Semester
+  predikat           P5Predikat?
+  notes              String?
+  created_at         DateTime         @default(now())
+  updated_at         DateTime         @updatedAt
+  ekstrakurikuler    ekstrakurikulers @relation(fields: [ekstrakurikuler_id], references: [id])
+  student            users            @relation(fields: [student_id], references: [id])
+
+  @@unique([student_id, ekstrakurikuler_id, academic_year_id, semester])
+  @@index([student_id])
+  @@index([ekstrakurikuler_id])
+  @@map("ekstrakurikuler_enrollments")
+}
+
+model p5_projects {
+  id               String           @id @default(cuid())
+  name             String
+  theme            String
+  description      String?
+  academic_year_id String
+  semester         Semester
+  is_active        Boolean          @default(true)
+  created_at       DateTime         @default(now())
+  updated_at       DateTime         @updatedAt
+  assessments      p5_assessments[]
+
+  @@map("p5_projects")
+}
+
+model p5_assessments {
+  id                   String      @id @default(cuid())
+  student_id           String
+  project_id           String
+  beriman_bertakwa     P5Predikat?
+  berkebinekaan_global P5Predikat?
+  bergotong_royong     P5Predikat?
+  mandiri              P5Predikat?
+  bernalar_kritis      P5Predikat?
+  kreatif              P5Predikat?
+  notes                String?
+  created_at           DateTime    @default(now())
+  updated_at           DateTime    @updatedAt
+  project              p5_projects @relation(fields: [project_id], references: [id])
+  student              users       @relation(fields: [student_id], references: [id])
+
+  @@unique([student_id, project_id])
+  @@index([student_id])
+  @@index([project_id])
+  @@map("p5_assessments")
+}
+
+model pkl_assessments {
+  id               String    @id @default(cuid())
+  student_id       String
+  academic_year_id String
+  semester         Semester
+  company_name     String
+  location         String
+  start_date       DateTime
+  end_date         DateTime
+  duration_days    Int
+  score            Float?
+  predikat         Predikat?
+  notes            String?
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+  student          users     @relation(fields: [student_id], references: [id])
+
+  @@index([student_id])
+  @@map("pkl_assessments")
+}
+
+model student_achievements {
+  id               String    @id @default(cuid())
+  student_id       String
+  academic_year_id String
+  semester         Semester
+  achievement_type String
+  achievement_name String
+  level            String?
+  rank             String?
+  organizer        String?
+  date             DateTime?
+  certificate_url  String?
+  notes            String?
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @updatedAt
+  student          users     @relation(fields: [student_id], references: [id])
+
+  @@index([student_id])
+  @@map("student_achievements")
+}
+
+model training_classes {
+  id               String                 @id @default(cuid())
+  name             String
+  description      String?
+  instructor       String?
+  start_date       DateTime
+  end_date         DateTime
+  max_participants Int?
+  is_active        Boolean                @default(true)
+  created_at       DateTime               @default(now())
+  updated_at       DateTime               @updatedAt
+  assignments      training_assignments[]
+  enrollments      training_enrollments[]
+  exams            training_exams[]
+  materials        training_materials[]
+
+  @@map("training_classes")
+}
+
+model training_enrollments {
+  id                String           @id @default(cuid())
+  student_id        String
+  training_class_id String
+  enrolled_at       DateTime         @default(now())
+  completed_at      DateTime?
+  certificate_url   String?
+  student           users            @relation(fields: [student_id], references: [id])
+  training_class    training_classes @relation(fields: [training_class_id], references: [id])
+
+  @@unique([student_id, training_class_id])
+  @@index([student_id])
+  @@index([training_class_id])
+  @@map("training_enrollments")
+}
+
+model training_materials {
+  id                String           @id @default(cuid())
+  training_class_id String
+  title             String
+  description       String?
+  content           String?
+  file_url          String?
+  file_name         String?
+  order_number      Int              @default(1)
+  is_published      Boolean          @default(false)
+  created_at        DateTime         @default(now())
+  updated_at        DateTime         @updatedAt
+  training_class    training_classes @relation(fields: [training_class_id], references: [id])
+
+  @@index([training_class_id])
+  @@map("training_materials")
+}
+
+model training_assignments {
+  id                String                            @id @default(cuid())
+  training_class_id String
+  title             String
+  description       String?
+  file_url          String?
+  deadline          DateTime
+  max_score         Int                               @default(100)
+  is_published      Boolean                           @default(false)
+  created_at        DateTime                          @default(now())
+  updated_at        DateTime                          @updatedAt
+  submissions       training_assignment_submissions[]
+  training_class    training_classes                  @relation(fields: [training_class_id], references: [id])
+
+  @@index([training_class_id])
+  @@map("training_assignments")
+}
+
+model training_assignment_submissions {
+  id                     String               @id @default(cuid())
+  training_assignment_id String
+  student_id             String
+  file_url               String?
+  file_name              String?
+  content                String?
+  score                  Int?
+  feedback               String?
+  graded_at              DateTime?
+  submitted_at           DateTime             @default(now())
+  updated_at             DateTime             @updatedAt
+  student                users                @relation(fields: [student_id], references: [id])
+  training_assignment    training_assignments @relation(fields: [training_assignment_id], references: [id])
+
+  @@unique([training_assignment_id, student_id])
+  @@index([training_assignment_id])
+  @@index([student_id])
+  @@map("training_assignment_submissions")
+}
+
+model training_exams {
+  id                String                    @id @default(cuid())
+  training_class_id String
+  title             String
+  description       String?
+  start_time        DateTime
+  end_time          DateTime
+  duration          Int
+  is_published      Boolean                   @default(false)
+  created_at        DateTime                  @default(now())
+  updated_at        DateTime                  @updatedAt
+  answers           training_exam_answers[]
+  questions         training_exam_questions[]
+  scores            training_exam_scores[]
+  training_class    training_classes          @relation(fields: [training_class_id], references: [id])
+
+  @@index([training_class_id])
+  @@map("training_exams")
+}
+
+model training_exam_questions {
+  id               String         @id @default(cuid())
+  training_exam_id String
+  question_text    String
+  question_type    QuestionType   @default(MULTIPLE_CHOICE)
+  option_a         String?
+  option_b         String?
+  option_c         String?
+  option_d         String?
+  option_e         String?
+  correct_answer   String?
+  points           Int            @default(1)
+  order_number     Int            @default(1)
+  created_at       DateTime       @default(now())
+  updated_at       DateTime       @updatedAt
+  training_exam    training_exams @relation(fields: [training_exam_id], references: [id], onDelete: Cascade)
+
+  @@index([training_exam_id])
+  @@map("training_exam_questions")
+}
+
+model training_exam_answers {
+  id               String         @id @default(cuid())
+  training_exam_id String
+  student_id       String
+  answers          Json
+  submitted_at     DateTime       @default(now())
+  updated_at       DateTime       @updatedAt
+  student          users          @relation(fields: [student_id], references: [id])
+  training_exam    training_exams @relation(fields: [training_exam_id], references: [id])
+
+  @@unique([training_exam_id, student_id])
+  @@index([training_exam_id])
+  @@index([student_id])
+  @@map("training_exam_answers")
+}
+
+model training_exam_scores {
+  id               String         @id @default(cuid())
+  training_exam_id String
+  student_id       String
+  score            Float
+  max_score        Float
+  percentage       Float
+  graded_at        DateTime       @default(now())
+  updated_at       DateTime       @updatedAt
+  student          users          @relation(fields: [student_id], references: [id])
+  training_exam    training_exams @relation(fields: [training_exam_id], references: [id])
+
+  @@unique([training_exam_id, student_id])
+  @@index([training_exam_id])
+  @@index([student_id])
+  @@map("training_exam_scores")
+}
+
+model exam_permissions {
+  id               String        @id @default(cuid())
+  student_id       String
+  exam_type        ExamType
+  academic_year_id String
+  semester         Semester      @default(GANJIL)
+  allowed          Boolean       @default(true)
+  reason           String?
+  created_at       DateTime      @default(now())
+  updated_at       DateTime      @updatedAt
+
+  student          users         @relation(fields: [student_id], references: [id])
+  academic_year    academic_years @relation(fields: [academic_year_id], references: [id])
+
+  @@unique([student_id, exam_type, academic_year_id, semester])
+  @@index([student_id])
+  @@index([academic_year_id])
+  @@index([semester])
+  @@map("exam_permissions")
+} 
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum Gender {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum Religion {
+  ISLAM
+  KRISTEN
+  KATOLIK
+  HINDU
+  BUDDHA
+  KONGHUCU
+}
+
+enum Semester {
+  GANJIL
+  GENAP
+}
+
+enum ClassLevel {
+  X
+  XI
+  XII
+}
+
+enum SubjectCategory {
+  UMUM
+  PRODUKTIF
+  MUATAN_LOKAL
+}
+
+enum AttendanceStatus {
+  HADIR
+  SAKIT
+  IZIN
+  ALPHA
+}
+
+enum ExamType {
+  QUIZ
+  SBTS
+  SAS
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  ESSAY
+  TRUE_FALSE
+  MULTIPLE_CHOICE_COMPLEX
+}
+
+enum QuestionSection {
+  OBJECTIVE
+  ESSAY
+}
+
+enum GradeComponent {
+  FORMATIF
+  SBTS
+  SAS
+}
+
+enum Predikat {
+  A
+  B
+  C
+  D
+}
+
+enum P5Predikat {
+  SB
+  BSH
+  MB
+  BB
+}
+
+enum StudentStatus {
+  AKTIF
+  LULUS
+  KELUAR
+  PINDAH
+}
+
+enum TeacherStatus {
+  PNS
+  HONORER
+  GTT
+  GTY
+}

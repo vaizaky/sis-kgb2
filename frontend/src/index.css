@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+}
+
+/* Print styles: hide app chrome and show print-only content */
+@media print {
+  /* Set A4 portrait with narrow margins */
+  @page { size: A4 portrait; margin: 8mm }
+
+  html, body { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact !important }
+
+  /* Hide the left sidebar and global UI (safe list) */
+  aside, nav, .bg-white.border-b, .no-print, .print\:hidden { display: none !important }
+
+  /* Remove colored backgrounds and shadows so print is always plain white */
+  .bg-gray-50, .shadow-lg, .shadow, .bg-gray-100, .bg-white { background: transparent !important; box-shadow: none !important }
+
+  /* Hide interactive elements (forms, inputs) completely */
+  form, input, textarea, button, select { display: none !important }
+
+  /* Ensure only the print-only block is visible (isolation) */
+  body * { visibility: hidden !important }
+  .print-only, .print-only * { visibility: visible !important }
+  .print-only { position: absolute; left: 0; top: 0; width: calc(100% - 16mm); box-sizing: border-box; padding: 8mm 10mm !important; margin: 0 auto !important }
+
+  /* Header spacing to match example */
+  .print-header { text-align: center; margin-bottom: 10mm }
+  .print-logo { width: 76px; height: auto; display: block; margin: 0 auto 8px }
+  .print-title { font-size: 15pt; font-weight: 700; margin-bottom: 6mm }
+
+  /* Content spacing and sizing */
+  .print-content { font-size: 10pt; line-height: 1.45 }
+  .print-list { counter-reset: item; list-style: none; padding-left: 0; margin: 0 }
+  .print-list li { margin: 8px 0; display: block }
+
+  /* Main label/value columns */
+  .print-list .label { display: inline-block; width: 28%; vertical-align: top; font-weight: 600; padding-right: 6px }
+  .print-list .value { display: inline-block; width: 70% }
+
+  /* Shift address sub-items to align under the value column */
+  .print-list .value-block { margin-top: 4px; margin-left: 36% }
+  .sub-item { display: flex; gap: 8px; margin-bottom: 3px }
+  .sub-label { width: 110px; font-weight: 700 }
+  .sub-value { flex: 1 }
+
+  /* Remove any page chrome and background colors */
+  body, html { background: #fff !important }
+}
+
+@media screen {
+  .print-only { display: none }
+}
+@media screen {
+  .print-only { display: none }
+}

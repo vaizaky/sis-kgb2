@@ -1,0 +1,30 @@
+{
+  "name": "SMKS Karya Guna Bhakti 2",
+  "address": "",
+  "phone": "0813-8103-9799 / 0812-1162-5618",
+  "email": "informasi@smkkgb2.sch.id",
+  "website": "www.smkkgb2.sch.id",
+  "principal_name": "Yulia Venny Susanti, S.E., M.M.",
+  "accreditation": "Terakreditasi A (Unggul)",
+  "nss": "34206504072",
+  "npsn": "20223112",
+  "status": "Swasta",
+  "address_campus_a": "Jalan Anggrek 1 No. 47, Duren Jaya, Bekasi Timur, Kota Bekasi, 17111",
+  "address_campus_b": "Jalan H. Ujan No. 102, Duren Jaya, Bekasi Timur, Kota Bekasi, 17111",
+  "district": "Bekasi Timur",
+  "city": "Kota Bekasi",
+  "province": "Jawa Barat",
+  "postal_code": "17111",
+  "sk_pendirian": "421/311-Dik2 Tanggal 15 Februari 2007",
+  "accreditation_date": "2021-12-08",
+  "kbm_time": "Pagi",
+  "sk_principal": "Skep, 105/YP-TDB/K/VII/2009",
+  "sk_principal_date": "2009-07-13",
+  "programs": [
+    "Teknik Komputer dan Jaringan",
+    "Akuntansi",
+    "Manajemen Perkantoran",
+    "Manajemen Logistik"
+  ],
+  "fax": "0812-1162-5618"
+}
